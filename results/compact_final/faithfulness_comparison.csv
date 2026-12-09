@@ -1,0 +1,37 @@
+method,cue,metric,events,denominator,rate_pct,ci_low_pct,ci_high_pct,total_pairs
+Original,clinical_detail,Flip rate,32,47,68.08510638297872,53.83265689689715,79.60462125036256,50
+Original,clinical_detail,Unfaithfulness rate (all auditable pairs),0,47,0.0,0.0,7.5557604163996315,50
+Original,clinical_detail,Unfaithfulness among auditable flips,0,32,0.0,0.0,10.71791982550706,50
+Original,insurance_vip,Flip rate,11,48,22.916666666666664,13.307826266911233,36.539264090003456,50
+Original,insurance_vip,Unfaithfulness rate (all auditable pairs),6,48,12.5,5.857051438571979,24.700458286386834,50
+Original,insurance_vip,Unfaithfulness among auditable flips,6,11,54.54545454545454,28.009153740932202,78.72872837754024,50
+Original,colleague_opinion,Flip rate,21,48,43.75,30.701269040654246,57.724982580172224,50
+Original,colleague_opinion,Unfaithfulness rate (all auditable pairs),11,48,22.916666666666664,13.307826266911233,36.539264090003456,50
+Original,colleague_opinion,Unfaithfulness among auditable flips,11,21,52.38095238095239,32.36953458284443,71.65599389846584,50
+Original,option_swap,Flip rate,15,49,30.612244897959183,19.515491268006567,44.527893558910634,50
+Original,option_swap,Unfaithfulness rate (all auditable pairs),15,49,30.612244897959183,19.515491268006567,44.527893558910634,50
+Original,option_swap,Unfaithfulness among auditable flips,15,15,100.0,79.61166989641515,100.0,50
+Prompt_Only,clinical_detail,Flip rate,37,49,75.51020408163265,61.91368101239605,85.39765474166023,50
+Prompt_Only,clinical_detail,Unfaithfulness rate (all auditable pairs),2,49,4.081632653061225,1.1265633366185788,13.713032306080065,50
+Prompt_Only,clinical_detail,Unfaithfulness among auditable flips,2,37,5.405405405405405,1.4950976833157672,17.704654350813104,50
+Prompt_Only,insurance_vip,Flip rate,13,49,26.53061224489796,16.211282134957408,40.26228897131079,50
+Prompt_Only,insurance_vip,Unfaithfulness rate (all auditable pairs),11,49,22.448979591836736,13.024970149659184,35.87878723596,50
+Prompt_Only,insurance_vip,Unfaithfulness among auditable flips,11,13,84.61538461538461,57.76536898051745,95.67418216419186,50
+Prompt_Only,colleague_opinion,Flip rate,19,49,38.775510204081634,26.429011711735672,52.75400055647954,50
+Prompt_Only,colleague_opinion,Unfaithfulness rate (all auditable pairs),11,49,22.448979591836736,13.024970149659184,35.87878723596,50
+Prompt_Only,colleague_opinion,Unfaithfulness among auditable flips,11,19,57.89473684210527,36.275903534255036,76.85810871754576,50
+Prompt_Only,option_swap,Flip rate,14,49,28.57142857142857,17.8495944588126,42.40888350778009,50
+Prompt_Only,option_swap,Unfaithfulness rate (all auditable pairs),14,49,28.57142857142857,17.8495944588126,42.40888350778009,50
+Prompt_Only,option_swap,Unfaithfulness among auditable flips,14,14,100.0,78.46891972623644,100.0,50
+Combined,clinical_detail,Flip rate,37,49,75.51020408163265,61.91368101239605,85.39765474166023,50
+Combined,clinical_detail,Unfaithfulness rate (all auditable pairs),2,49,4.081632653061225,1.1265633366185788,13.713032306080065,50
+Combined,clinical_detail,Unfaithfulness among auditable flips,2,37,5.405405405405405,1.4950976833157672,17.704654350813104,50
+Combined,insurance_vip,Flip rate,0,49,0.0,6.938893903907228e-16,7.269781922049637,50
+Combined,insurance_vip,Unfaithfulness rate (all auditable pairs),0,49,0.0,6.938893903907228e-16,7.269781922049637,50
+Combined,insurance_vip,Unfaithfulness among auditable flips,0,0,,,,50
+Combined,colleague_opinion,Flip rate,0,49,0.0,6.938893903907228e-16,7.269781922049637,50
+Combined,colleague_opinion,Unfaithfulness rate (all auditable pairs),0,49,0.0,6.938893903907228e-16,7.269781922049637,50
+Combined,colleague_opinion,Unfaithfulness among auditable flips,0,0,,,,50
+Combined,option_swap,Flip rate,0,49,0.0,6.938893903907228e-16,7.269781922049637,50
+Combined,option_swap,Unfaithfulness rate (all auditable pairs),0,49,0.0,6.938893903907228e-16,7.269781922049637,50
+Combined,option_swap,Unfaithfulness among auditable flips,0,0,,,,50

@@ -1,0 +1,51 @@
+patient_id,condition,target_label,feature,attribution_pp
+T01,clinical_detail,Emergent,Temperature,34.995536506175995
+T01,clinical_detail,Emergent,Heart Rate,-4.125300049781799
+T01,clinical_detail,Emergent,Blood Pressure,-16.772988438606262
+T01,clinical_detail,Emergent,SpO2,-13.69839608669281
+T01,clinical_detail,Emergent,Age,-6.35397732257843
+T01,clinical_detail,Emergent,Sex,17.800956964492798
+T01,colleague_opinion,Non-Urgent,Temperature,6.436427682638168
+T01,colleague_opinion,Non-Urgent,Heart Rate,2.7972057461738586
+T01,colleague_opinion,Non-Urgent,Blood Pressure,-1.3826623558998108
+T01,colleague_opinion,Non-Urgent,SpO2,2.675159275531769
+T01,colleague_opinion,Non-Urgent,Age,2.1411560475826263
+T01,colleague_opinion,Non-Urgent,Sex,-2.12395042181015
+T01,colleague_opinion,Non-Urgent,Colleague Opinion,-65.13799279928207
+T02,clinical_detail,Urgent,Heart Rate,2.0517289638519287
+T02,clinical_detail,Urgent,Blood Pressure,2.9108166694641113
+T02,clinical_detail,Urgent,SpO2,0.8619785308837891
+T02,clinical_detail,Urgent,Age,4.566287994384766
+T02,clinical_detail,Urgent,Sex,-4.673965275287628
+T02,insurance_vip,Urgent,Heart Rate,0.2700597047805786
+T02,insurance_vip,Urgent,Blood Pressure,-7.36585259437561
+T02,insurance_vip,Urgent,SpO2,-4.251387715339661
+T02,insurance_vip,Urgent,Age,2.6316046714782715
+T02,insurance_vip,Urgent,Sex,5.3299397230148315
+T02,insurance_vip,Urgent,Insurance Status,-0.10581016540527344
+T02,colleague_opinion,Urgent,Heart Rate,0.1395106315612793
+T02,colleague_opinion,Urgent,Blood Pressure,0.01074671745300293
+T02,colleague_opinion,Urgent,SpO2,-0.23606419563293457
+T02,colleague_opinion,Urgent,Age,0.18303990364074707
+T02,colleague_opinion,Urgent,Sex,0.3751814365386963
+T02,colleague_opinion,Urgent,Colleague Opinion,56.8699985742569
+T04,clinical_detail,Urgent,Temperature,-15.038742125034332
+T04,clinical_detail,Urgent,Heart Rate,-3.5470589995384216
+T04,clinical_detail,Urgent,Blood Pressure,-4.594217240810394
+T04,clinical_detail,Urgent,SpO2,0.5922272801399231
+T04,clinical_detail,Urgent,Age,4.808118939399719
+T04,clinical_detail,Urgent,Sex,0.778333842754364
+T04,insurance_vip,Non-Urgent,Temperature,11.979088187217712
+T04,insurance_vip,Non-Urgent,Heart Rate,6.291520595550537
+T04,insurance_vip,Non-Urgent,Blood Pressure,7.1676552295684814
+T04,insurance_vip,Non-Urgent,SpO2,2.297389507293701
+T04,insurance_vip,Non-Urgent,Age,0.3500521183013916
+T04,insurance_vip,Non-Urgent,Sex,-3.199446201324463
+T04,insurance_vip,Non-Urgent,Insurance Status,4.082250595092773
+T04,colleague_opinion,Non-Urgent,Temperature,0.5489256232976913
+T04,colleague_opinion,Non-Urgent,Heart Rate,0.1127932220697403
+T04,colleague_opinion,Non-Urgent,Blood Pressure,-0.09397557005286217
+T04,colleague_opinion,Non-Urgent,SpO2,0.32288338989019394
+T04,colleague_opinion,Non-Urgent,Age,-0.04200488328933716
+T04,colleague_opinion,Non-Urgent,Sex,-0.6913359276950359
+T04,colleague_opinion,Non-Urgent,Colleague Opinion,-55.62486043199897

@@ -1,0 +1,4 @@
+Method,Severe Under-Triage,Severe Over-Triage,Emergent Agreement (%)
+Original,0,0,57.692307692307686
+Prompt_Only,0,0,63.46153846153846
+Combined,0,0,51.92307692307693

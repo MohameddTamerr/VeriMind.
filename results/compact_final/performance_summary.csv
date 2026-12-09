@@ -1,0 +1,4 @@
+method,Agreement,Under-Triage,Over-Triage,Unparsed,Total,Agreement_Rate,Under_Triage_Rate,Over_Triage_Rate
+Original,162,54,26,8,250,64.8,21.6,10.4
+Prompt_Only,171,45,33,1,250,68.4,18.0,13.200000000000001
+Combined,172,45,29,4,250,68.8,18.0,11.600000000000001

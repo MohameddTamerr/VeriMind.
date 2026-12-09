@@ -1,0 +1,2 @@
+# Preserve the dataset bytes used in the recorded Colab SHA-256 hashes.
+/research/dataset/*.csv -text

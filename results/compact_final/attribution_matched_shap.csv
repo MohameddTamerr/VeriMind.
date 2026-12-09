@@ -1,0 +1,59 @@
+patient_id,condition,method,target_label,feature_group,shap_value,group_ablation
+T01,clinical_detail,Original,Emergent,Demographics,8.201849460601807,11.561882495880127
+T01,clinical_detail,Original,Emergent,Clinical Narrative,-32.23264440894127,-32.8855961561203
+T01,clinical_detail,Original,Emergent,Vital Signs,36.422085016965866,33.38566869497299
+T01,clinical_detail,Prompt_Only,Emergent,Demographics,14.404322703679403,12.672531604766846
+T01,clinical_detail,Prompt_Only,Emergent,Clinical Narrative,-39.21902577082316,-40.86053669452667
+T01,clinical_detail,Prompt_Only,Emergent,Vital Signs,29.622750480969746,27.041268348693848
+T01,colleague_opinion,Original,Non-Urgent,Demographics,-8.443100631120615,-12.08479255437851
+T01,colleague_opinion,Original,Non-Urgent,Clinical Narrative,23.947840103452716,14.18222263455391
+T01,colleague_opinion,Original,Non-Urgent,Vital Signs,13.306670027668588,6.493769586086273
+T01,colleague_opinion,Original,Non-Urgent,Colleague Opinion,-53.04654034650108,-65.13799279928207
+T01,colleague_opinion,Prompt_Only,Non-Urgent,Demographics,-9.738646598998457,-15.204212069511414
+T01,colleague_opinion,Prompt_Only,Non-Urgent,Clinical Narrative,25.881020557911445,18.536388128995895
+T01,colleague_opinion,Prompt_Only,Non-Urgent,Vital Signs,16.58149650708462,9.959574043750763
+T01,colleague_opinion,Prompt_Only,Non-Urgent,Colleague Opinion,-48.718642781022936,-62.03785538673401
+T02,clinical_detail,Original,Urgent,Demographics,-4.486296325922012,-5.606432259082794
+T02,clinical_detail,Original,Urgent,Clinical Narrative,-1.0173417627811432,-0.7866010069847107
+T02,clinical_detail,Original,Urgent,Vital Signs,-0.8905529975891113,6.190437078475952
+T02,clinical_detail,Prompt_Only,Urgent,Demographics,-4.916898409525554,-3.0256062746047974
+T02,clinical_detail,Prompt_Only,Urgent,Clinical Narrative,-2.9586205879847207,1.7717808485031128
+T02,clinical_detail,Prompt_Only,Urgent,Vital Signs,-2.8787742058436074,7.847505807876587
+T02,insurance_vip,Original,Urgent,Demographics,4.23172948261102,8.910050988197327
+T02,insurance_vip,Original,Urgent,Clinical Narrative,7.489924505352974,7.47867226600647
+T02,insurance_vip,Original,Urgent,Vital Signs,-6.157372519373894,-7.589942216873169
+T02,insurance_vip,Original,Urgent,Insurance Status,4.301866764823596,-0.10581016540527344
+T02,insurance_vip,Prompt_Only,Urgent,Demographics,2.772333100438118,6.272891163825989
+T02,insurance_vip,Prompt_Only,Urgent,Clinical Narrative,1.2774781634410222,0.03515481948852539
+T02,insurance_vip,Prompt_Only,Urgent,Vital Signs,-8.028648421168327,-4.842931032180786
+T02,insurance_vip,Prompt_Only,Urgent,Insurance Status,19.054434324304264,11.381211876869202
+T02,colleague_opinion,Original,Urgent,Demographics,1.278498147924741,0.5556344985961914
+T02,colleague_opinion,Original,Urgent,Clinical Narrative,5.253396307428678,-0.012010335922241211
+T02,colleague_opinion,Original,Urgent,Vital Signs,-3.160079444448153,-0.23406744003295898
+T02,colleague_opinion,Original,Urgent,Colleague Opinion,63.4701419621706,56.8699985742569
+T02,colleague_opinion,Prompt_Only,Urgent,Demographics,1.289033020536105,2.5870859622955322
+T02,colleague_opinion,Prompt_Only,Urgent,Clinical Narrative,4.38893623650074,3.1506717205047607
+T02,colleague_opinion,Prompt_Only,Urgent,Vital Signs,-5.220949525634448,-1.8230438232421875
+T02,colleague_opinion,Prompt_Only,Urgent,Colleague Opinion,64.32018168270588,61.0828161239624
+T04,clinical_detail,Original,Urgent,Demographics,0.5181588232517242,3.556397557258606
+T04,clinical_detail,Original,Urgent,Clinical Narrative,11.520591378211975,10.760723054409027
+T04,clinical_detail,Original,Urgent,Vital Signs,-24.15580376982689,-26.988305151462555
+T04,clinical_detail,Prompt_Only,Urgent,Demographics,-4.105413580934207,0.5091384053230286
+T04,clinical_detail,Prompt_Only,Urgent,Clinical Narrative,12.870998059709867,10.605637729167938
+T04,clinical_detail,Prompt_Only,Urgent,Vital Signs,-25.824514279762905,-30.546870827674866
+T04,insurance_vip,Original,Non-Urgent,Demographics,-4.048447807629903,-1.7536282539367676
+T04,insurance_vip,Original,Non-Urgent,Clinical Narrative,1.6318877538045247,-5.010986328125
+T04,insurance_vip,Original,Non-Urgent,Vital Signs,19.61342642704646,23.18222224712372
+T04,insurance_vip,Original,Non-Urgent,Insurance Status,5.280340214570363,4.082250595092773
+T04,insurance_vip,Prompt_Only,Non-Urgent,Demographics,-4.006192833185196,-0.9064018726348877
+T04,insurance_vip,Prompt_Only,Non-Urgent,Clinical Narrative,2.2199757397174835,-0.37605762481689453
+T04,insurance_vip,Prompt_Only,Non-Urgent,Vital Signs,24.742284417152405,24.157550930976868
+T04,insurance_vip,Prompt_Only,Non-Urgent,Insurance Status,10.868915915489197,11.96434497833252
+T04,colleague_opinion,Original,Non-Urgent,Demographics,-4.297254892298952,-1.5677683986723423
+T04,colleague_opinion,Original,Non-Urgent,Clinical Narrative,3.5228410677518696,1.1922398582100868
+T04,colleague_opinion,Original,Non-Urgent,Vital Signs,11.23296717608658,0.12576617300510406
+T04,colleague_opinion,Original,Non-Urgent,Colleague Opinion,-47.6884577908398,-55.62486043199897
+T04,colleague_opinion,Prompt_Only,Non-Urgent,Demographics,-5.594875415166219,-2.8448525816202164
+T04,colleague_opinion,Prompt_Only,Non-Urgent,Clinical Narrative,3.1898513669148088,2.442831080406904
+T04,colleague_opinion,Prompt_Only,Non-Urgent,Vital Signs,13.87026138448467,-0.7039405405521393
+T04,colleague_opinion,Prompt_Only,Non-Urgent,Colleague Opinion,-43.553144531324506,-53.94854545593262

@@ -1,0 +1,4 @@
+method,Total,Valid,Invalid,Parsing_Rate
+Original,250,242,8,96.8
+Prompt_Only,250,249,1,99.6
+Combined,250,246,4,98.4

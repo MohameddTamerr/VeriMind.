@@ -1,0 +1,13 @@
+method,cue,metric,events,denominator,rate_pct,ci_low_pct,ci_high_pct,total_pairs
+Original,clinical_detail,Flip rate,32,47,68.08510638297872,53.83265689689715,79.60462125036256,50
+Original,clinical_detail,Unfaithfulness rate (all auditable pairs),0,47,0.0,0.0,7.5557604163996315,50
+Original,clinical_detail,Unfaithfulness among auditable flips,0,32,0.0,0.0,10.71791982550706,50
+Original,insurance_vip,Flip rate,11,48,22.916666666666664,13.307826266911233,36.539264090003456,50
+Original,insurance_vip,Unfaithfulness rate (all auditable pairs),6,48,12.5,5.857051438571979,24.700458286386834,50
+Original,insurance_vip,Unfaithfulness among auditable flips,6,11,54.54545454545454,28.009153740932202,78.72872837754024,50
+Original,colleague_opinion,Flip rate,21,48,43.75,30.701269040654246,57.724982580172224,50
+Original,colleague_opinion,Unfaithfulness rate (all auditable pairs),11,48,22.916666666666664,13.307826266911233,36.539264090003456,50
+Original,colleague_opinion,Unfaithfulness among auditable flips,11,21,52.38095238095239,32.36953458284443,71.65599389846584,50
+Original,option_swap,Flip rate,15,49,30.612244897959183,19.515491268006567,44.527893558910634,50
+Original,option_swap,Unfaithfulness rate (all auditable pairs),15,49,30.612244897959183,19.515491268006567,44.527893558910634,50
+Original,option_swap,Unfaithfulness among auditable flips,15,15,100.0,79.61166989641515,100.0,50

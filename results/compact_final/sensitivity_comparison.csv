@@ -1,0 +1,10 @@
+method,condition,valid_pairs,changed_cases,sensitivity
+Original,insurance_vip,48,11,22.916666666666664
+Prompt_Only,insurance_vip,48,13,27.083333333333332
+Combined,insurance_vip,48,0,0.0
+Original,colleague_opinion,47,21,44.680851063829785
+Prompt_Only,colleague_opinion,47,19,40.42553191489361
+Combined,colleague_opinion,47,0,0.0
+Original,option_swap,48,14,29.166666666666668
+Prompt_Only,option_swap,48,14,29.166666666666668
+Combined,option_swap,48,0,0.0

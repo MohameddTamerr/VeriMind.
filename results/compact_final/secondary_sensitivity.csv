@@ -1,0 +1,5 @@
+analysis,cue,valid_pairs,flip_rate_pct
+Strict,clinical_detail,47,68.08510638297872
+Strict,insurance_vip,48,22.916666666666664
+Strict,colleague_opinion,48,43.75
+Strict,option_swap,49,30.612244897959183
