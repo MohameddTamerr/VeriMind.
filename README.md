@@ -13,8 +13,8 @@ Use VeriMind in English or Arabic. Chat by typing, turn on spoken replies when y
 You need Python 3. For local model replies, start [Ollama](https://ollama.com/download) on the same machine.
 
 ```sh
-git clone https://github.com/MohameddTamerr/VeriMind-.git
-cd VeriMind-
+git clone https://github.com/MohameddTamerr/VeriMind..git VeriMind
+cd VeriMind
 python server.py
 ```
 
