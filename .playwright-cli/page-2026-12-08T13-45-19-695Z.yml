@@ -1,0 +1,30 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - link "verimind." [ref=e4] [cursor=pointer]:
+      - /url: "#assistant"
+    - navigation "Main navigation" [ref=e5]:
+      - button "♙ Assistant" [ref=e6] [cursor=pointer]
+      - button "⚗ Research Lab" [ref=e7] [cursor=pointer]
+    - generic [ref=e8]:
+      - button "Switch language" [ref=e9] [cursor=pointer]: EN / AR
+      - button "Switch theme" [ref=e10] [cursor=pointer]: ☼
+  - generic [ref=e11]:
+    - generic [ref=e12]: UI preview · simulated responses
+    - generic [ref=e13]:
+      - img "Animated assistant character" [ref=e14]
+      - generic [ref=e38]: Ready to talk
+      - paragraph [ref=e39]: Tell me about a fictional patient.
+    - generic [ref=e40]:
+      - generic [ref=e41]:
+        - generic [ref=e42]: ♩
+        - generic [ref=e43]: Speak or type a fictional clinical case to begin.
+      - generic [ref=e44]:
+        - button "ⓘ Why?" [ref=e45] [cursor=pointer]
+        - button "⇄ What if?" [ref=e46] [cursor=pointer]
+        - button "♢ Challenge me" [ref=e47] [cursor=pointer]
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - button "Type a message" [ref=e50] [cursor=pointer]: ⌨
+        - button "Start voice input" [ref=e51] [cursor=pointer]
+        - button "End session" [ref=e55] [cursor=pointer]: ☎
+      - paragraph [ref=e56]: ⓘ Research prototype · Fictional cases only
