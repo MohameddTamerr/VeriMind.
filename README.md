@@ -1,4 +1,4 @@
-# VeriMind
+# <img src="assets/verimind-wordmark.png" alt="VeriMind" width="192" height="60">
 
 **A bilingual AI assistant with local text and voice, a model manager, and a research workspace for fictional cases.**
 
