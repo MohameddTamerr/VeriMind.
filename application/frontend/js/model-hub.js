@@ -78,6 +78,7 @@ const hubCopy = {
   externalEdit: ['Edit', 'تعديل'],
   externalCancelEdit: ['Cancel', 'إلغاء'],
   externalDelete: ['Delete key', 'حذف المفتاح'],
+  externalAddAnother: ['+ Add another API key', '+ إضافة مفتاح API آخر'],
   externalDeleted: ['API key and connection removed.', 'تم حذف مفتاح الـAPI والإعدادات.'],
   externalNoKey: ['No key (local)', 'بدون مفتاح (محلي)'],
   chatModelChoose: ['Choose model', 'اختر نموذجاً'],
@@ -223,8 +224,9 @@ const modelSettings = (() => {
   let apiConfig;
   let checkingApi = false;
   let savingApi = false;
-  let deletingApi = false;
-  let editingExternal = false;
+  let deletingApiId = '';
+  let editingExternalId = '';
+  let showExternalForm = false;
   let chatMenuOpen = false;
   let apiError;
   let openModel;
@@ -407,17 +409,28 @@ const modelSettings = (() => {
     pane.replaceChildren(system, processes);
   }
 
+  function externalProviders() {
+    if (!apiConfig?.configured) return [];
+    if (Array.isArray(apiConfig.providers) && apiConfig.providers.length) return apiConfig.providers;
+    return [{
+      id: '',
+      baseUrl: apiConfig.baseUrl,
+      model: apiConfig.model,
+      hasKey: apiConfig.hasKey,
+      keyMask: apiConfig.keyMask,
+    }];
+  }
+
   function renderAssignments() {
+    const providers = externalProviders();
     for (const [role, picked] of Object.entries(roles)) {
       const selector = el(role + 'Model');
       const names = new Set((inventory || []).map(item => item.name));
       if (picked) names.add(picked);
-      if (role === 'conversation' && apiConfig?.configured && apiConfig.model) {
-        names.add(externalApi.selection(apiConfig.model));
-      }
-      const savedExternal = localStorage.getItem('vm-external-model');
-      if (role === 'conversation' && apiConfig?.configured && savedExternal) {
-        names.add(externalApi.selection(savedExternal));
+      if (role === 'conversation') {
+        for (const provider of providers) {
+          if (provider.model) names.add(externalApi.selection(provider.model, provider.id));
+        }
       }
       const fallback = t(role === 'research' ? 'studyAdapter' : 'unassigned');
       const choices = [...names].map(name => new Option(
@@ -469,18 +482,22 @@ const modelSettings = (() => {
     }
 
     const items = [];
-    const hasExternal = Boolean(apiConfig?.configured && apiConfig.model);
+    const providers = externalProviders();
+    const hasExternal = providers.length > 0;
     if (hasExternal) {
-      const value = externalApi.selection(apiConfig.model);
       items.push(hubElement('div', 'chat-model-group', t('chatModelApiGroup')));
-      items.push(chatModelOption({
-        value,
-        name: apiConfig.model,
-        meta: externalHost(apiConfig.baseUrl),
-        badge: t('chatModelApiBadge'),
-        kind: 'api',
-        selected: current === value,
-      }));
+      for (const provider of providers) {
+        if (!provider.model) continue;
+        const value = externalApi.selection(provider.model, provider.id);
+        items.push(chatModelOption({
+          value,
+          name: provider.model,
+          meta: externalHost(provider.baseUrl),
+          badge: t('chatModelApiBadge'),
+          kind: 'api',
+          selected: current === value,
+        }));
+      }
     }
 
     const locals = inventory || [];
@@ -538,32 +555,75 @@ const modelSettings = (() => {
     return option;
   }
 
+  function buildExternalCard(provider) {
+    const card = hubElement('div', 'external-saved');
+    const head = hubElement('div', 'external-saved-head');
+    const badge = hubElement('span', 'external-badge');
+    badge.append(hubElement('span', 'hub-dot'), hubElement('span', '', t('externalConnected')));
+    const host = hubElement('bdi', 'external-host', externalHost(provider.baseUrl));
+    host.dir = 'ltr';
+    head.append(badge, host);
+
+    const meta = hubElement('div', 'external-saved-meta');
+    const modelRow = document.createElement('div');
+    const modelLabel = hubElement('span', 'external-meta-label', t('externalModelId'));
+    const modelValue = hubElement('bdi', 'external-meta-value', provider.model || '');
+    modelValue.dir = 'ltr';
+    modelRow.append(modelLabel, modelValue);
+
+    const keyRow = document.createElement('div');
+    const keyLabel = hubElement('span', 'external-meta-label', t('externalKey'));
+    const keyValue = hubElement('bdi', 'external-meta-value external-key-mask', provider.hasKey ? (provider.keyMask || '••••••••') : t('externalNoKey'));
+    keyValue.dir = 'ltr';
+    keyRow.append(keyLabel, keyValue);
+    meta.append(modelRow, keyRow);
+
+    const actions = hubElement('div', 'external-saved-actions');
+    const editBtn = hubElement('button', '', t('externalEdit'));
+    editBtn.type = 'button';
+    editBtn.disabled = savingApi || Boolean(deletingApiId);
+    editBtn.onclick = () => {
+      editingExternalId = provider.id || '';
+      showExternalForm = true;
+      apiError = undefined;
+      el('externalApiUrl').value = provider.baseUrl || '';
+      el('externalModelId').value = provider.model || '';
+      el('externalApiKey').value = '';
+      renderExternal();
+      el('externalApiUrl').focus();
+    };
+
+    const deleteBtn = hubElement('button', 'external-delete', t('externalDelete'));
+    deleteBtn.type = 'button';
+    deleteBtn.disabled = savingApi || Boolean(deletingApiId);
+    deleteBtn.onclick = () => deleteExternal(provider.id || '');
+    actions.append(editBtn, deleteBtn);
+
+    card.append(head, meta, actions);
+    return card;
+  }
+
   function renderExternal() {
-    const field = el('externalModelId');
     const url = el('externalApiUrl');
     const key = el('externalApiKey');
-    const configured = Boolean(apiConfig?.configured);
+    const providers = externalProviders();
+    const configured = providers.length > 0;
     const available = Boolean(apiConfig);
-    const showForm = available && (!configured || editingExternal);
-    el('externalSavedCard').hidden = !configured;
-    el('externalApiFields').disabled = !available || checkingApi || savingApi || deletingApi;
-    el('externalApiFields').hidden = !showForm;
+    const formVisible = available && (!configured || showExternalForm);
+
+    const list = el('externalSavedList');
+    list.hidden = !configured;
+    list.replaceChildren(...providers.map(buildExternalCard));
+
+    el('addExternalModel').hidden = !available || !configured || showExternalForm;
+    el('addExternalModel').disabled = savingApi || Boolean(deletingApiId);
+    el('externalApiFields').disabled = !available || checkingApi || savingApi || Boolean(deletingApiId);
+    el('externalApiFields').hidden = !formVisible;
+    el('cancelExternalForm').hidden = !configured || !showExternalForm;
     el('openLocalGateway').hidden = available || checkingApi;
-    el('editExternalModel').disabled = savingApi || deletingApi;
-    el('deleteExternalModel').disabled = savingApi || deletingApi;
-    el('editExternalModel').textContent = t(editingExternal ? 'externalCancelEdit' : 'externalEdit');
-    if (configured) {
-      el('externalSavedHost').textContent = externalHost(apiConfig.baseUrl);
-      el('externalSavedModel').textContent = apiConfig.model || '';
-      el('externalSavedKey').textContent = apiConfig.hasKey ? (apiConfig.keyMask || '••••••••') : t('externalNoKey');
-    }
-    if (configured && !url.value) url.value = apiConfig.baseUrl;
-    if (available && !field.value) {
-      field.value = externalApi.isSelected(roles.conversation)
-        ? externalApi.displayName(roles.conversation)
-        : localStorage.getItem('vm-external-model') || apiConfig.model || '';
-    }
-    key.placeholder = configured && url.value.trim().replace(/\/+$/, '') === apiConfig.baseUrl
+
+    const editingProvider = editingExternalId ? providers.find(p => p.id === editingExternalId) : null;
+    key.placeholder = editingProvider && url.value.trim().replace(/\/+$/, '') === editingProvider.baseUrl
       ? t('externalKeepKey') : '';
     el('externalApiStatus').textContent = t(
       apiError || (savingApi ? 'externalSaving' : checkingApi ? 'externalChecking'
@@ -598,12 +658,20 @@ const modelSettings = (() => {
     apiError = undefined;
     renderExternal();
     try {
-      apiConfig = await externalApi.configure({ baseUrl: url.value.trim(), apiKey: key.value, model });
+      apiConfig = await externalApi.configure({
+        id: editingExternalId || undefined,
+        baseUrl: url.value.trim(),
+        apiKey: key.value,
+        model,
+      });
+      const savedId = apiConfig.savedId || editingExternalId || '';
       key.value = '';
-      url.value = apiConfig.baseUrl;
-      editingExternal = false;
+      url.value = '';
+      el('externalModelId').value = '';
+      editingExternalId = '';
+      showExternalForm = false;
       resetConversationContext();
-      assign('conversation', externalApi.selection(apiConfig.model));
+      assign('conversation', externalApi.selection(model, savedId));
     } catch (error) {
       const labels = {
         invalid_url: 'externalInvalidUrl',
@@ -618,29 +686,34 @@ const modelSettings = (() => {
     }
   }
 
-  async function deleteExternal() {
-    if (!apiConfig?.configured || savingApi || deletingApi) return;
-    deletingApi = true;
+  async function deleteExternal(id) {
+    if (!apiConfig?.configured || savingApi || deletingApiId) return;
+    deletingApiId = id || '*';
     apiError = undefined;
     renderExternal();
     try {
-      apiConfig = await externalApi.remove();
-      editingExternal = false;
-      el('externalApiUrl').value = '';
-      el('externalApiKey').value = '';
-      el('externalModelId').value = '';
-      localStorage.removeItem('vm-external-model');
-      if (externalApi.isSelected(roles.conversation)) {
-        const fallbackLocal = (inventory || [])[0]?.name || '';
-        roles.conversation = fallbackLocal;
-        localStorage.setItem('vm-conversation-model', fallbackLocal);
+      apiConfig = await externalApi.remove(id);
+      if (editingExternalId === id) {
+        editingExternalId = '';
+        showExternalForm = false;
+        el('externalApiUrl').value = '';
+        el('externalApiKey').value = '';
+        el('externalModelId').value = '';
+      }
+      const remaining = externalProviders();
+      const currentParsed = externalApi.parseSelection(roles.conversation);
+      if (externalApi.isSelected(roles.conversation) && (!id || currentParsed.id === id || !remaining.some(p => p.id === currentParsed.id))) {
+        const nextProvider = remaining[0];
+        const fallback = nextProvider ? externalApi.selection(nextProvider.model, nextProvider.id) : ((inventory || [])[0]?.name || '');
+        roles.conversation = fallback;
+        localStorage.setItem('vm-conversation-model', fallback);
         resetConversationContext();
       }
       toast(t('externalDeleted'));
     } catch {
       apiError = 'externalSaveError';
     } finally {
-      deletingApi = false;
+      deletingApiId = '';
       renderExternal();
       renderAssignments();
     }
@@ -897,13 +970,22 @@ const modelSettings = (() => {
     };
     for (const role of ['speech', 'synthesis']) el(role + 'RoleSettings').onclick = () => selectTab('voice', true);
     el('externalModelForm').onsubmit = configureExternal;
-    el('editExternalModel').onclick = () => {
-      editingExternal = !editingExternal;
+    el('addExternalModel').onclick = () => {
+      editingExternalId = '';
+      showExternalForm = true;
+      apiError = undefined;
+      el('externalApiUrl').value = '';
+      el('externalApiKey').value = '';
+      el('externalModelId').value = '';
+      renderExternal();
+      el('externalApiUrl').focus();
+    };
+    el('cancelExternalForm').onclick = () => {
+      editingExternalId = '';
+      showExternalForm = false;
       apiError = undefined;
       renderExternal();
-      if (editingExternal) el('externalApiUrl').focus();
     };
-    el('deleteExternalModel').onclick = deleteExternal;
     el('chatModelButton').onclick = event => {
       event.stopPropagation();
       setChatMenuOpen(!chatMenuOpen);

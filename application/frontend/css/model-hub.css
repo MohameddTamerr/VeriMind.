@@ -183,8 +183,20 @@ body.dark {
 .external-label { display: block; margin-block: 10px 6px; font-size: 13px; font-weight: 650; }
 .external-label:first-child { margin-block-start: 0; }
 .external-launch { color: var(--hub-accent); font-size: 14px; font-weight: 650; }
-.external-saved {
+.external-saved-list {
+  display: grid;
+  gap: 10px;
   margin-bottom: 12px;
+}
+.external-add-btn {
+  width: 100%;
+  min-height: 36px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  border-style: dashed;
+}
+.external-saved {
   padding: 12px;
   border: 1px solid var(--hub-line);
   border-radius: 12px;

@@ -217,8 +217,9 @@ const externalApi = (() => {
     return post('config', data, AbortSignal.timeout(5000));
   }
 
-  async function remove() {
-    const response = await fetch('/api/external/config', {
+  async function remove(id) {
+    const query = id ? '?id=' + encodeURIComponent(id) : '';
+    const response = await fetch('/api/external/config' + query, {
       method: 'DELETE',
       signal: AbortSignal.timeout(5000),
     });
@@ -229,8 +230,19 @@ const externalApi = (() => {
     return result;
   }
 
-  async function converse(model, { messages, language, signal }) {
-    const result = await post('chat', { model, messages, language }, signal);
+  function parseSelection(value) {
+    if (!value || !value.startsWith(prefix)) return { id: '', model: value || '' };
+    const rest = value.slice(prefix.length);
+    const sep = rest.indexOf(':');
+    if (sep > 0 && (rest.startsWith('ext_') || rest.startsWith('env:'))) {
+      return { id: rest.slice(0, sep), model: rest.slice(sep + 1) };
+    }
+    return { id: '', model: rest };
+  }
+
+  async function converse(selectionValue, { messages, language, signal }) {
+    const { id, model } = parseSelection(selectionValue);
+    const result = await post('chat', { providerId: id, model, messages, language }, signal);
     if (typeof result.reply !== 'string' || !result.reply.trim()) {
       throw new Error('External API returned no reply');
     }
@@ -238,9 +250,9 @@ const externalApi = (() => {
   }
 
   return {
-    config, configure, remove, converse,
-    selection: name => prefix + name,
+    config, configure, remove, converse, parseSelection,
+    selection: (name, id) => id ? prefix + id + ':' + name : prefix + name,
     isSelected: value => value.startsWith(prefix),
-    displayName: value => value.startsWith(prefix) ? value.slice(prefix.length) : value,
+    displayName: value => parseSelection(value).model,
   };
 })();

@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 import re
+import secrets
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -70,8 +71,18 @@ def mask_key(key):
     return f"{key[:3]}••••{key[-4:]}"
 
 
-def save_external_config(config):
-    data = {"baseUrl": config[0], "apiKey": config[1], "model": config[2]}
+def new_provider_id():
+    return "ext_" + secrets.token_hex(4)
+
+
+def save_external_config(configs):
+    if not configs:
+        clear_external_config()
+        return
+    data = [
+        {"id": item["id"], "baseUrl": item["baseUrl"], "apiKey": item["apiKey"], "model": item["model"]}
+        for item in configs
+    ]
     EXTERNAL_CONFIG_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     try:
         os.chmod(EXTERNAL_CONFIG_PATH, 0o600)
@@ -87,18 +98,38 @@ def clear_external_config():
 
 
 def model_config():
+    configs = []
     base = os.environ.get("VERIMIND_API_BASE_URL", "").strip()
     if base:
-        return validate_config(base, os.environ.get("VERIMIND_API_KEY", ""), os.environ.get("VERIMIND_API_MODEL", ""))
-    if not EXTERNAL_CONFIG_PATH.is_file():
+        b, k, m = validate_config(base, os.environ.get("VERIMIND_API_KEY", ""), os.environ.get("VERIMIND_API_MODEL", ""))
+        configs.append({"id": "env", "baseUrl": b, "apiKey": k, "model": m})
+    if EXTERNAL_CONFIG_PATH.is_file():
+        try:
+            saved = json.loads(EXTERNAL_CONFIG_PATH.read_text(encoding="utf-8"))
+            items = saved if isinstance(saved, list) else ([saved] if isinstance(saved, dict) else [])
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                b, k, m = validate_config(item.get("baseUrl", ""), item.get("apiKey", ""), item.get("model", ""))
+                pid = item.get("id") if isinstance(item.get("id"), str) and item.get("id").strip() else new_provider_id()
+                configs.append({"id": pid, "baseUrl": b, "apiKey": k, "model": m})
+        except (OSError, ValueError, TypeError):
+            pass
+    return configs
+
+
+def find_provider_config(configs, provider_id=None, model=None):
+    if not configs:
         return None
-    try:
-        saved = json.loads(EXTERNAL_CONFIG_PATH.read_text(encoding="utf-8"))
-        if not isinstance(saved, dict):
-            return None
-        return validate_config(saved.get("baseUrl", ""), saved.get("apiKey", ""), saved.get("model", ""))
-    except (OSError, ValueError, TypeError):
-        return None
+    if isinstance(provider_id, str) and provider_id.strip():
+        for entry in configs:
+            if entry["id"] == provider_id.strip():
+                return entry
+    if isinstance(model, str) and model.strip():
+        for entry in configs:
+            if entry["model"] == model.strip():
+                return entry
+    return configs[0]
 
 
 def request_messages(payload):
@@ -152,21 +183,32 @@ class Handler(SimpleHTTPRequestHandler):
         port = self.server.server_port
         return self.headers.get("Host", "").lower() in {f"127.0.0.1:{port}", f"localhost:{port}"}
 
-    def public_config(self):
-        config = self.server.model_config
-        return {
-            "configured": config is not None,
-            **(
-                {
-                    "baseUrl": config[0],
-                    "model": config[2],
-                    "hasKey": bool(config[1]),
-                    "keyMask": mask_key(config[1]),
-                }
-                if config
-                else {}
-            ),
+    def public_config(self, saved_id=None):
+        configs = self.server.model_config or []
+        providers = [
+            {
+                "id": entry["id"],
+                "baseUrl": entry["baseUrl"],
+                "model": entry["model"],
+                "hasKey": bool(entry["apiKey"]),
+                "keyMask": mask_key(entry["apiKey"]),
+            }
+            for entry in configs
+        ]
+        first = providers[0] if providers else None
+        payload = {
+            "configured": bool(providers),
+            "providers": providers,
+            **({
+                "baseUrl": first["baseUrl"],
+                "model": first["model"],
+                "hasKey": first["hasKey"],
+                "keyMask": first["keyMask"],
+            } if first else {}),
         }
+        if saved_id:
+            payload["savedId"] = saved_id
+        return payload
 
     def get_asset_or_status(self):
         if not self.local_host():
@@ -194,14 +236,22 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_HEAD()
 
     def do_DELETE(self):
-        if self.path != "/api/external/config":
+        parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path != "/api/external/config":
             self.json_response(404, {"error": "not_found"})
             return
         if not self.local_host() or self.headers.get("Origin") != f"http://{self.headers.get('Host')}":
             self.json_response(403, {"error": "origin"})
             return
-        self.server.model_config = None
-        clear_external_config()
+        params = urllib.parse.parse_qs(parsed.query)
+        target_id = params.get("id", [""])[0].strip()
+        configs = list(self.server.model_config or [])
+        if target_id:
+            configs = [entry for entry in configs if entry["id"] != target_id]
+        else:
+            configs = []
+        self.server.model_config = configs
+        save_external_config([entry for entry in configs if entry["id"] != "env"])
         self.json_response(200, self.public_config())
 
     def do_POST(self):
@@ -248,18 +298,35 @@ class Handler(SimpleHTTPRequestHandler):
                 model = payload.get("model")
                 if not isinstance(model, str) or not model.strip():
                     raise ValueError("invalid_model")
-                self.server.model_config = validate_config(
-                    payload.get("baseUrl"), payload.get("apiKey", ""), model, self.server.model_config,
+                target_id = payload.get("id")
+                target_id = target_id.strip() if isinstance(target_id, str) else ""
+                configs = list(self.server.model_config or [])
+                existing = next((entry for entry in configs if target_id and entry["id"] == target_id), None)
+                previous = (existing["baseUrl"], existing["apiKey"], existing["model"]) if existing else None
+                base, key, clean_model = validate_config(
+                    payload.get("baseUrl"), payload.get("apiKey", ""), model, previous,
                 )
-                save_external_config(self.server.model_config)
+                if existing:
+                    existing.update({"baseUrl": base, "apiKey": key, "model": clean_model})
+                    saved_id = existing["id"]
+                else:
+                    dup = next((entry for entry in configs if entry["baseUrl"] == base and entry["model"] == clean_model), None)
+                    if dup:
+                        dup["apiKey"] = key
+                        saved_id = dup["id"]
+                    else:
+                        saved_id = new_provider_id()
+                        configs.append({"id": saved_id, "baseUrl": base, "apiKey": key, "model": clean_model})
+                self.server.model_config = configs
+                save_external_config([entry for entry in configs if entry["id"] != "env"])
             except ValueError as error:
                 self.json_response(400, {"error": str(error)})
                 return
-            self.json_response(200, self.public_config())
+            self.json_response(200, self.public_config(saved_id=saved_id))
             return
 
-        config = self.server.model_config
-        if not config:
+        configs = self.server.model_config or []
+        if not configs:
             self.json_response(503, {"error": "not_configured"})
             return
         try:
@@ -267,7 +334,8 @@ class Handler(SimpleHTTPRequestHandler):
         except ValueError:
             self.json_response(400, {"error": "invalid_request"})
             return
-        base, key, _ = config
+        provider = find_provider_config(configs, payload.get("providerId"), model)
+        base, key = provider["baseUrl"], provider["apiKey"]
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
         if key:
             headers["Authorization"] = "Bearer " + key

@@ -489,7 +489,7 @@ async function runTurn(text, route, { ticket, voice, language, offlineVoice }) {
       }
       const messages = [...conversationHistory, { role: 'user', content: text }];
       const provider = isExternal ? externalApi : ollama;
-      const reply = await provider.converse(modelName, { messages, language, signal: request.signal, voiceReply: offlineVoice });
+      const reply = await provider.converse(isExternal ? model : modelName, { messages, language, signal: request.signal, voiceReply: offlineVoice });
       if (ticket !== session) return;
       if (conversationModel === model) {
         conversationHistory = [...messages.slice(-11), { role: 'assistant', content: reply }];

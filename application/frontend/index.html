@@ -344,26 +344,8 @@
                 <p id="externalApiStatus" role="status"></p>
               </div>
             </div>
-            <div id="externalSavedCard" class="external-saved" hidden>
-              <div class="external-saved-head">
-                <span class="external-badge"><span class="hub-dot" aria-hidden="true"></span><span data-t="externalConnected">Connected</span></span>
-                <bdi id="externalSavedHost" class="external-host" dir="ltr"></bdi>
-              </div>
-              <div class="external-saved-meta">
-                <div>
-                  <span class="external-meta-label" data-t="externalModelId">Provider model ID</span>
-                  <bdi id="externalSavedModel" class="external-meta-value" dir="ltr"></bdi>
-                </div>
-                <div>
-                  <span class="external-meta-label" data-t="externalKey">API key</span>
-                  <bdi id="externalSavedKey" class="external-meta-value external-key-mask" dir="ltr"></bdi>
-                </div>
-              </div>
-              <div class="external-saved-actions">
-                <button id="editExternalModel" type="button" data-t="externalEdit">Edit</button>
-                <button id="deleteExternalModel" type="button" class="external-delete" data-t="externalDelete">Delete key</button>
-              </div>
-            </div>
+            <div id="externalSavedList" class="external-saved-list" hidden></div>
+            <button id="addExternalModel" type="button" class="external-add-btn" data-t="externalAddAnother" hidden>+ Add another API key</button>
             <fieldset id="externalApiFields" class="external-fields" disabled>
               <label for="externalApiUrl" class="external-label" data-t="externalUrl">API base URL</label>
               <input id="externalApiUrl" dir="ltr" type="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://api.example.com/v1" required>
@@ -373,6 +355,7 @@
               <div class="hub-field-row">
                 <input id="externalModelId" dir="ltr" type="text" autocomplete="off" spellcheck="false" maxlength="160" pattern="\S+" required>
                 <button id="activateExternalModel" class="hub-primary" type="submit" data-t="useExternalModel">Save &amp; use model</button>
+                <button id="cancelExternalForm" type="button" data-t="externalCancelEdit" hidden>Cancel</button>
               </div>
             </fieldset>
             <a id="openLocalGateway" class="external-launch" href="http://127.0.0.1:8000/#model-hub" data-t="openLocalGateway" hidden>Open local VeriMind</a>
