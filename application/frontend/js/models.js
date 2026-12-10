@@ -154,14 +154,30 @@ const ollama = (() => {
           role: 'system',
           content: 'You are VeriMind, a helpful and friendly AI assistant. Respond in ' +
             (language === 'ar'
-              ? 'natural Egyptian Arabic only (never output Chinese or English words).'
+              ? 'natural Egyptian Arabic only using Arabic script (حروف عربية فقط). Never output Chinese or English words.'
               : 'English.') +
             (voiceReply ? ' Keep your reply to 1 short, natural spoken sentence.' : ''),
         },
         ...messages,
       ],
     }, signal);
-    const reply = data.message?.content?.trim();
+    let reply = data.message?.content?.trim();
+    if (language === 'ar' && reply && /[\u4e00-\u9fff\u3400-\u4dbf]/.test(reply)) {
+      const retry = await json('/chat', {
+        model,
+        stream: false,
+        think: false,
+        ...(voiceReply ? { options: { num_predict: 75 } } : {}),
+        messages: [
+          {
+            role: 'system',
+            content: 'You are VeriMind. Reply strictly in Egyptian Arabic using ONLY Arabic script (حروف عربية فقط). Do NOT output any Chinese characters.',
+          },
+          ...messages,
+        ],
+      }, signal);
+      reply = retry.message?.content?.trim() || reply;
+    }
     if (!reply) throw new Error('Ollama returned an empty reply');
     return reply;
   }
@@ -201,6 +217,18 @@ const externalApi = (() => {
     return post('config', data, AbortSignal.timeout(5000));
   }
 
+  async function remove() {
+    const response = await fetch('/api/external/config', {
+      method: 'DELETE',
+      signal: AbortSignal.timeout(5000),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw Object.assign(new Error('External API remove failed'), { code: result.error || 'gateway' });
+    }
+    return result;
+  }
+
   async function converse(model, { messages, language, signal }) {
     const result = await post('chat', { model, messages, language }, signal);
     if (typeof result.reply !== 'string' || !result.reply.trim()) {
@@ -210,7 +238,7 @@ const externalApi = (() => {
   }
 
   return {
-    config, configure, converse,
+    config, configure, remove, converse,
     selection: name => prefix + name,
     isSelected: value => value.startsWith(prefix),
     displayName: value => value.startsWith(prefix) ? value.slice(prefix.length) : value,

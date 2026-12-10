@@ -150,10 +150,22 @@
         </div>
         <div class="composer">
           <form id="chat" class="chat">
-            <textarea id="message" rows="1" aria-label="Message VeriMind" placeholder="Message VeriMind…"></textarea>
-            <button id="send" type="submit" class="send" aria-label="Send" title="Send" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-            </button>
+            <div class="chat-input-row">
+              <textarea id="message" rows="1" aria-label="Message VeriMind" placeholder="Message VeriMind…"></textarea>
+              <button id="send" type="submit" class="send" aria-label="Send" title="Send" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="chat-model-bar">
+              <div id="chatModelPicker" class="chat-model-picker">
+                <button id="chatModelButton" type="button" class="chat-model-button" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="chatModelBadge" class="chat-model-badge" hidden></span>
+                  <bdi id="chatModelLabel" class="chat-model-label" dir="auto"></bdi>
+                  <svg class="chat-model-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="chatModelMenu" class="chat-model-menu" role="listbox" hidden></div>
+              </div>
+            </div>
           </form>
           <button id="mic" type="button" class="round mic" aria-label="Start voice input" title="Start voice input">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8" stroke-linecap="round"/></svg>
@@ -172,10 +184,12 @@
         <section class="study-card" aria-labelledby="studyCaseHeading">
           <h2 id="studyCaseHeading" data-t="studyOpenCase">Open a fictional case</h2>
           <div id="studyControls" hidden>
-            <div class="study-controls">
-              <label><span data-t="studyCases">Fictional case</span><select id="studyCase"></select></label>
+            <select id="studyCase" hidden aria-hidden="true"></select>
+            <div class="study-controls study-browser-bar">
+              <input id="studyCaseSearch" class="study-case-search" type="search" autocomplete="off">
               <button id="studyReplay" class="study-primary" type="button" data-t="studyReplay">Open in chat</button>
             </div>
+            <div id="studyCaseList" class="study-case-list" role="listbox" aria-labelledby="studyCaseHeading"></div>
             <p id="studyCaseText" class="study-vignette" dir="auto"></p>
           </div>
         </section>
@@ -201,9 +215,9 @@
       <h2 id="studyPickerTitle" data-t="studyOpenCase">Open a fictional case</h2>
       <p id="studyPickerStatus" role="status"></p>
       <div id="studyPickerControls" hidden>
-        <div class="study-controls">
-          <label><span data-t="studyCases">Fictional case</span><select id="studyPickerCase"></select></label>
-        </div>
+        <select id="studyPickerCase" hidden aria-hidden="true"></select>
+        <input id="studyPickerSearch" class="study-case-search" type="search" autocomplete="off">
+        <div id="studyPickerList" class="study-case-list" role="listbox" aria-labelledby="studyPickerTitle"></div>
         <p id="studyPickerText" class="study-vignette" dir="auto"></p>
       </div>
       <form method="dialog" class="study-controls">
@@ -328,6 +342,26 @@
               <div>
                 <h2 data-t="externalApi">External API</h2>
                 <p id="externalApiStatus" role="status"></p>
+              </div>
+            </div>
+            <div id="externalSavedCard" class="external-saved" hidden>
+              <div class="external-saved-head">
+                <span class="external-badge"><span class="hub-dot" aria-hidden="true"></span><span data-t="externalConnected">Connected</span></span>
+                <bdi id="externalSavedHost" class="external-host" dir="ltr"></bdi>
+              </div>
+              <div class="external-saved-meta">
+                <div>
+                  <span class="external-meta-label" data-t="externalModelId">Provider model ID</span>
+                  <bdi id="externalSavedModel" class="external-meta-value" dir="ltr"></bdi>
+                </div>
+                <div>
+                  <span class="external-meta-label" data-t="externalKey">API key</span>
+                  <bdi id="externalSavedKey" class="external-meta-value external-key-mask" dir="ltr"></bdi>
+                </div>
+              </div>
+              <div class="external-saved-actions">
+                <button id="editExternalModel" type="button" data-t="externalEdit">Edit</button>
+                <button id="deleteExternalModel" type="button" class="external-delete" data-t="externalDelete">Delete key</button>
               </div>
             </div>
             <fieldset id="externalApiFields" class="external-fields" disabled>

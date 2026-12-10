@@ -9,6 +9,8 @@ const researchLabels = {
   studyCases: ['Fictional case', 'حالة افتراضية'],
   studyBrowse: ['Study cases', 'حالات الدراسة'],
   studyOpenCase: ['Open a fictional case', 'افتح حالة افتراضية'],
+  studySearchCases: ['Search cases by ID or symptoms…', 'ابحث برقم الحالة أو الأعراض…'],
+  studyNoMatches: ['No matching cases found.', 'لا توجد حالات مطابقة.'],
   studyReplay: ['Open in chat', 'افتح في المحادثة'],
   studyReactionPreviews: ['Reaction previews', 'معاينة التعبيرات'],
   studyWhyAction: ['Explain decision', 'اشرح القرار'],
@@ -181,14 +183,62 @@ const researchStudy = (() => {
       : '—';
   }
 
-  function picker(select, text, requestedCase) {
+  function picker(select, textEl, listEl, searchEl, replayBtn, requestedCase) {
     const selected = requestedCase || select.value;
     select.replaceChildren(...study.cases.map(({ id }) => new Option(id, id)));
     if (study.cases.some(item => item.id === selected)) select.value = selected;
+
+    searchEl.placeholder = t('studySearchCases');
+    searchEl.setAttribute('aria-label', t('studySearchCases'));
+
+    function syncPreview() {
+      textEl.textContent = study.cases.find(item => item.id === select.value)?.text || '';
+    }
+
+    function renderList() {
+      const query = searchEl.value.trim().toLowerCase();
+      const filtered = query
+        ? study.cases.filter(item =>
+            item.id.toLowerCase().includes(query) || item.text.toLowerCase().includes(query))
+        : study.cases;
+      if (!filtered.length) {
+        listEl.replaceChildren(element('p', t('studyNoMatches'), 'study-case-empty'));
+        return;
+      }
+      const rows = filtered.map(item => {
+        const active = item.id === select.value;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'study-case-item' + (active ? ' selected' : '');
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', String(active));
+        const idTag = element('span', item.id, 'study-case-id');
+        idTag.dir = 'ltr';
+        const snippet = element('span', item.text, 'study-case-snippet');
+        snippet.dir = 'auto';
+        row.append(idTag, snippet);
+        row.onclick = () => {
+          select.value = item.id;
+          syncPreview();
+          renderList();
+        };
+        row.ondblclick = () => {
+          select.value = item.id;
+          syncPreview();
+          replayBtn?.click();
+        };
+        return row;
+      });
+      listEl.replaceChildren(...rows);
+    }
+
+    searchEl.oninput = renderList;
     select.onchange = () => {
-      text.textContent = study.cases.find(item => item.id === select.value)?.text || '';
+      syncPreview();
+      renderList();
     };
-    select.onchange();
+    syncPreview();
+    renderList();
   }
 
   function render() {
@@ -205,7 +255,7 @@ const researchStudy = (() => {
     if (!study?.ready) return;
     status.textContent = status.textContent.replace(/\{(\w+)\}/g, (_, key) =>
       key === 'cases' ? study.cases.length : study[key]);
-    picker($('studyCase'), $('studyCaseText'));
+    picker($('studyCase'), $('studyCaseText'), $('studyCaseList'), $('studyCaseSearch'), $('studyReplay'));
     if (!study.methods.length) {
       overview.append(element('p', t('studyMetricsMissing')));
       return;
@@ -391,10 +441,10 @@ const researchStudy = (() => {
     if (!dialog.open) return;
     $('studyPickerStatus').textContent = study.ready ? '' : t('studyUnavailable');
     if (!study.ready) return;
-    picker($('studyPickerCase'), $('studyPickerText'), activeCase);
+    picker($('studyPickerCase'), $('studyPickerText'), $('studyPickerList'), $('studyPickerSearch'), $('studyPickerReplay'), activeCase);
     $('studyPickerControls').hidden = false;
     $('studyPickerReplay').hidden = false;
-    $('studyPickerCase').focus();
+    $('studyPickerSearch').focus();
   }
 
   function intent(text, activeCase) {

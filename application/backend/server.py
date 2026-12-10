@@ -21,6 +21,7 @@ ASSETS = {
 MAX_BODY = 128 * 1024
 MAX_REPLY = 2 * 1024 * 1024
 MODEL_ID = re.compile(r"[^\s\x00-\x1f\x7f]{1,160}\Z")
+EXTERNAL_CONFIG_PATH = Path(__file__).with_name(".external_api.json")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -61,11 +62,43 @@ def validate_config(base, key, model, previous=None):
     return base, key, model
 
 
+def mask_key(key):
+    if not key:
+        return ""
+    if len(key) <= 8:
+        return "•" * len(key)
+    return f"{key[:3]}••••{key[-4:]}"
+
+
+def save_external_config(config):
+    data = {"baseUrl": config[0], "apiKey": config[1], "model": config[2]}
+    EXTERNAL_CONFIG_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        os.chmod(EXTERNAL_CONFIG_PATH, 0o600)
+    except OSError:
+        pass
+
+
+def clear_external_config():
+    try:
+        EXTERNAL_CONFIG_PATH.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 def model_config():
     base = os.environ.get("VERIMIND_API_BASE_URL", "").strip()
-    if not base:
+    if base:
+        return validate_config(base, os.environ.get("VERIMIND_API_KEY", ""), os.environ.get("VERIMIND_API_MODEL", ""))
+    if not EXTERNAL_CONFIG_PATH.is_file():
         return None
-    return validate_config(base, os.environ.get("VERIMIND_API_KEY", ""), os.environ.get("VERIMIND_API_MODEL", ""))
+    try:
+        saved = json.loads(EXTERNAL_CONFIG_PATH.read_text(encoding="utf-8"))
+        if not isinstance(saved, dict):
+            return None
+        return validate_config(saved.get("baseUrl", ""), saved.get("apiKey", ""), saved.get("model", ""))
+    except (OSError, ValueError, TypeError):
+        return None
 
 
 def request_messages(payload):
@@ -123,7 +156,16 @@ class Handler(SimpleHTTPRequestHandler):
         config = self.server.model_config
         return {
             "configured": config is not None,
-            **({"baseUrl": config[0], "model": config[2]} if config else {}),
+            **(
+                {
+                    "baseUrl": config[0],
+                    "model": config[2],
+                    "hasKey": bool(config[1]),
+                    "keyMask": mask_key(config[1]),
+                }
+                if config
+                else {}
+            ),
         }
 
     def get_asset_or_status(self):
@@ -150,6 +192,17 @@ class Handler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         if self.get_asset_or_status():
             super().do_HEAD()
+
+    def do_DELETE(self):
+        if self.path != "/api/external/config":
+            self.json_response(404, {"error": "not_found"})
+            return
+        if not self.local_host() or self.headers.get("Origin") != f"http://{self.headers.get('Host')}":
+            self.json_response(403, {"error": "origin"})
+            return
+        self.server.model_config = None
+        clear_external_config()
+        self.json_response(200, self.public_config())
 
     def do_POST(self):
         research_routes = {
@@ -198,6 +251,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.server.model_config = validate_config(
                     payload.get("baseUrl"), payload.get("apiKey", ""), model, self.server.model_config,
                 )
+                save_external_config(self.server.model_config)
             except ValueError as error:
                 self.json_response(400, {"error": str(error)})
                 return

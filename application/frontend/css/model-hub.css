@@ -183,6 +183,84 @@ body.dark {
 .external-label { display: block; margin-block: 10px 6px; font-size: 13px; font-weight: 650; }
 .external-label:first-child { margin-block-start: 0; }
 .external-launch { color: var(--hub-accent); font-size: 14px; font-weight: 650; }
+.external-saved {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--hub-line);
+  border-radius: 12px;
+  background: var(--hub-inset);
+}
+.external-saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.external-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hub-success) 14%, transparent);
+  color: var(--hub-success);
+  font-size: 12px;
+  font-weight: 700;
+}
+.external-badge .hub-dot { background: var(--hub-success); }
+.external-host {
+  font-size: 12px;
+  color: var(--hub-muted);
+  overflow-wrap: anywhere;
+}
+.external-saved-meta {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.external-saved-meta > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.external-meta-label {
+  font-size: 12px;
+  color: var(--hub-muted);
+}
+.external-meta-value {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--hub-text);
+  overflow-wrap: anywhere;
+}
+.external-key-mask {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+.external-saved-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.external-saved-actions button {
+  flex: 1 1 0;
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.external-delete {
+  border-color: color-mix(in srgb, var(--hub-warning) 35%, var(--hub-line));
+  background: var(--hub-warning-bg);
+  color: var(--hub-warning);
+}
+.external-delete:hover:not(:disabled) {
+  border-color: var(--hub-warning);
+}
 .hub-role > [data-icon] svg, .hub-section-heading > [data-icon] svg { width: 18px; height: 18px; }
 .hub-empty { min-height: 155px; align-content: center; }
 .hub-empty button { margin-top: 12px; }

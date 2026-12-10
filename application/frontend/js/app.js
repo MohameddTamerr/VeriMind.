@@ -318,10 +318,17 @@ function routeMessage(text) {
   return clinical ? 'clarify' : 'conversation';
 }
 
-function submit(text, voice = false, language = lang, researchRequest = researchStudy.intent(text, latestStudyCase)) {
+function detectMessageLanguage(text, fallback = lang) {
+  if (/[\u0600-\u06FF]/.test(text)) return 'ar';
+  if (!researchStudy.isCaseId(text) && /[A-Za-z]/.test(text)) return 'en';
+  return fallback;
+}
+
+function submit(text, voice = false, language, researchRequest = researchStudy.intent(text, latestStudyCase)) {
   if (!text.trim()) return;
+  const resolvedLanguage = language || detectMessageLanguage(text);
   const ticket = ++session;
-  const turn = { ticket, voice, language, offlineVoice: Boolean(localVoiceSession) };
+  const turn = { ticket, voice, language: resolvedLanguage, offlineVoice: Boolean(localVoiceSession) };
   inferenceRequest?.abort();
   inferenceRequest = null;
   stopSpeech();
@@ -1015,3 +1022,4 @@ $('studyPickerReplay').onclick = () => {
 theme();
 language();
 page(location.hash.slice(1), false);
+if (activePage !== 'model-hub') modelSettings.refresh();
